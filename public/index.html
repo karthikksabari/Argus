@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f7f5">
+  <title>Argus — See the whole deal.</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <header class="mast">
+    <a href="#search" class="brand" aria-label="Argus home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M2.8 16C6.1 8.4 10.5 4.8 16 4.8S25.9 8.4 29.2 16C25.9 23.6 21.5 27.2 16 27.2S6.1 23.6 2.8 16Z"/><circle cx="16" cy="16" r="6.5"/><circle class="mark-core" cx="16" cy="16" r="2.35"/></svg>
+      <span>Argus</span>
+    </a>
+    <span id="connection" class="connection" role="status">Checking key</span>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="headline">
+      <p class="eyebrow">A clearer way to compare</p>
+      <h1 id="headline">See the whole deal.</h1>
+      <p>One product, four retailers, every part of the price.</p>
+    </section>
+
+    <form id="compare-form" class="search-panel" autocomplete="off">
+      <div class="search-label"><label for="model">Find your product</label><span>Search naturally</span></div>
+      <div class="discovery-input">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.4"/><path d="m16 16 4.2 4.2"/></svg>
+        <input id="model" name="query" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions" placeholder="Search for a phone or laptop" minlength="2" maxlength="120" required>
+        <button type="button" id="clear-query" class="clear-query" aria-label="Clear search" hidden>×</button>
+        <button type="button" id="discover" class="discover-button" aria-label="Search products">Search</button>
+        <div id="suggestions" class="suggestions" role="listbox" hidden></div>
+      </div>
+      <p class="search-hint">Try a model, generation, or configuration — e.g. “MacBook Air M4 16GB 512GB”.</p>
+
+      <section id="variant-panel" class="variant-panel" hidden aria-labelledby="variant-heading">
+        <div class="product-selected">
+          <div><p class="eyebrow">Product selected</p><h2 id="variant-heading"></h2></div>
+          <button type="button" id="edit-product" class="text-button">Change product</button>
+        </div>
+        <div class="source-note" id="discovery-source" hidden></div>
+        <fieldset class="variant-fields">
+          <legend>Configure your variant</legend>
+          <label>RAM <span>Optional when not specified</span><input id="ram" name="ram" type="number" min="1" max="256" step="1" placeholder="Choose if known"></label>
+          <label>Storage <span>GB</span><input id="storage" name="storage" type="number" min="16" max="8192" step="1" placeholder="e.g. 256" required></label>
+          <label>Colour <span>Choose an official option or Any colour</span><input id="colour" name="colour" maxlength="50" value="Any colour" required></label>
+        </fieldset>
+        <div id="variant-options" class="variant-options" hidden></div>
+        <p id="variant-message" class="variant-message" role="status" hidden></p>
+        <details class="optional-fields">
+          <summary>Delivery and budget <span>Optional</span></summary>
+          <div class="optional-grid">
+            <label>Pincode<input name="pincode" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" placeholder="Six-digit Indian pincode" autocomplete="postal-code"></label>
+            <label>Budget <span>₹</span><input name="budget" type="number" min="1" max="100000000" placeholder="No budget set"></label>
+          </div>
+        </details>
+        <div class="search-actions">
+          <button type="submit" id="compare"><span>Compare prices</span><span aria-hidden="true">↗</span></button>
+          <p>Live checks from Amazon, Flipkart, Croma and Reliance Digital.</p>
+        </div>
+      </section>
+      <input type="hidden" id="product-model" name="model">
+    </form>
+    <div id="notice" role="status" aria-live="polite" hidden></div>
+
+    <section id="results" hidden aria-labelledby="results-title">
+      <div class="section-head">
+        <div><p class="eyebrow">The comparison</p><h2 id="results-title">Retailer results</h2><p id="product-summary"></p><p id="summary" role="status" aria-live="polite"></p></div>
+        <div class="actions"><button id="refresh" class="secondary">Refresh prices</button><button id="csv" class="secondary">Export CSV</button><button id="json" class="secondary">Export JSON</button></div>
+      </div>
+      <div class="comparison-table-wrap" tabindex="0" aria-label="Retailer comparison table, scroll horizontally on small screens">
+        <table id="comparison-table" aria-label="Four retailer price, seller, availability and evidence comparison"></table>
+      </div>
+      <div class="comparison-layout">
+        <div class="retailers" id="retailers"></div>
+        <aside class="panel cards" id="card-panel" aria-labelledby="cards-title">
+          <p class="eyebrow">Local calculation</p>
+          <h2 id="cards-title">Your cards</h2>
+          <p>See which verified instant offers fit the cards you carry.</p>
+          <form id="card-form">
+            <label>Bank or issuer<input name="bank" list="banks" maxlength="60" required placeholder="Search or enter a bank"></label>
+            <datalist id="banks">
+              <option>HDFC Bank</option><option>ICICI Bank</option><option>State Bank of India</option><option>Axis Bank</option>
+              <option>Kotak Mahindra Bank</option><option>IndusInd Bank</option><option>IDFC FIRST Bank</option><option>YES Bank</option>
+              <option>Bank of Baroda</option><option>Punjab National Bank</option><option>Canara Bank</option><option>Union Bank of India</option>
+              <option>Federal Bank</option><option>AU Small Finance Bank</option><option>RBL Bank</option><option>HSBC</option>
+              <option>Standard Chartered</option><option>American Express</option><option>Indian Bank</option><option>Bank of India</option>
+              <option>DBS Bank</option><option>South Indian Bank</option><option>Other / Custom</option>
+            </datalist>
+            <label>Card type<select name="type"><option>Credit</option><option>Debit</option></select></label>
+            <label>Card product <span>Optional</span><input name="product" maxlength="60" placeholder="e.g. Amazon Pay ICICI"></label>
+            <button class="secondary" type="submit">Add card</button>
+          </form>
+          <div id="cards" class="chips" aria-live="polite"></div>
+          <p class="privacy-note">No card numbers, CVV or expiry. Details stay in this browser session.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="empty-state" id="empty-state" aria-live="polite">
+      <span class="empty-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M2.8 16C6.1 8.4 10.5 4.8 16 4.8S25.9 8.4 29.2 16C25.9 23.6 21.5 27.2 16 27.2S6.1 23.6 2.8 16Z"/><circle cx="16" cy="16" r="6.5"/><circle class="mark-core" cx="16" cy="16" r="2.35"/></svg></span>
+      <p>Start with a product. Argus will help you confirm the exact variant.</p>
+    </section>
+
+    <section class="insights" id="insights" hidden aria-label="More comparison tools">
+      <details class="tool-panel" open>
+        <summary><span><span class="eyebrow">Past observations</span><strong>Price history</strong></span><span class="summary-arrow" aria-hidden="true">↗</span></summary>
+        <div id="history"></div>
+      </details>
+      <details class="tool-panel">
+        <summary><span><span class="eyebrow">Variant value</span><strong>Storage comparison</strong></span><span class="summary-arrow" aria-hidden="true">↗</span></summary>
+        <div class="tool-body">
+          <p>Compare another storage size with the same model, RAM, colour and pincode.</p>
+          <form id="storage-form">
+            <label>Other storage <span>GB</span><input name="storage" type="number" min="16" max="8192" required placeholder="512"></label>
+            <button type="submit" class="secondary" id="storage-button">Compare storage</button>
+          </form>
+          <div id="storage-results"></div>
+        </div>
+      </details>
+    </section>
+  </main>
+  <footer><span>Argus <span class="footer-tagline">— See the whole deal.</span></span><span>Prices and availability can change.</span></footer>
+</body>
+</html>
