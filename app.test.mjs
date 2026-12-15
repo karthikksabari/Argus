@@ -48,6 +48,9 @@ test('rejects non-matching or unsupported evidence and normalizes a verified res
   assert.equal(verified.discountPct, 16.67);
   assert.equal(verified.matchConfidence, 100);
   assert.equal(verified.matchConfidencePassed, true);
+  assert.deepEqual(verified.matchedVariant, { model: 'Acme Phone X', ram: 8, storage: 256, colour: 'Black', condition: 'new' });
+  const ramUnspecified = normalizeListing({ ...raw, ram: null }, { ...request, ram: null }, amazon);
+  assert.equal(ramUnspecified.matchedVariant.ram, null);
   assert.equal(normalizeListing({ ...raw, storage: 128 }, request, amazon).status, 'no_match');
   assert.equal(normalizeListing({ ...raw, url: 'https://amazon.in.example.test/dp/test' }, request, amazon).status, 'unverified');
   assert.equal(normalizeListing({ ...raw, evidence: '' }, request, amazon).status, 'unverified');

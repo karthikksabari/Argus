@@ -20,7 +20,7 @@ const csvValue = input => {
 };
 
 export function buildCSV(rows) {
-  const headers = ['retailer', 'title', 'status', 'listedPrice', 'mrp', 'discountPct', 'headlinePrice', 'fee', 'effectivePrice', 'effectivePriceBasis', 'seller', 'sellerType', 'sellerOptions', 'availability', 'delivery', 'colourVariant', 'matchConfidence', 'matchConfidenceLabel', 'matchConfidencePassed', 'url', 'retrievedAt', 'reason', 'evidence', 'diagnostic', 'request', 'offers', 'appliedOffer', 'priceRange', 'bundleIncluded', 'bundleContents'];
+  const headers = ['retailer', 'title', 'matchedVariant', 'status', 'listedPrice', 'mrp', 'discountPct', 'headlinePrice', 'fee', 'effectivePrice', 'effectivePriceBasis', 'seller', 'sellerType', 'sellerOptions', 'availability', 'delivery', 'colourVariant', 'matchConfidence', 'matchConfidenceLabel', 'matchConfidencePassed', 'url', 'retrievedAt', 'reason', 'evidence', 'diagnostic', 'request', 'offers', 'appliedOffer', 'priceRange', 'bundleIncluded', 'bundleContents'];
   return [headers.join(','), ...rows.map(row => headers.map(header => csvValue(row[header])).join(','))].join('\r\n');
 }
 

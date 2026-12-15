@@ -194,6 +194,11 @@ export function normalizeListing(raw, request, retailer) {
   })[status] || 'Availability not verified';
   return {
     retailer: retailer.id, name: retailer.name, request, url, title: clean(raw.title), status, reason, evidence, offers, sellerOptions,
+    matchedVariant: matched ? {
+      model: clean(raw.matchedModel, 110), ram: raw.ram == null || raw.ram === '' ? null : Number(raw.ram),
+      storage: raw.storage == null || raw.storage === '' ? null : Number(raw.storage),
+      colour: clean(raw.colour, 60) || null, condition: raw.condition
+    } : null,
     priceVerified, offersVerified,
     matchConfidence, matchConfidenceLabel, matchConfidencePassed: matchConfidence >= 85,
     colourVariant: anyColour ? clean(raw.colour, 50) || null : null,

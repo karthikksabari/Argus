@@ -182,7 +182,11 @@ function renderComparisonTable() {
     const row = node('tr');
     appendCell(row, name);
     appendCell(row, result ? statusLabel[result.status] ?? result.status : (primary.progress.get(id) ?? 'Waiting'));
-    appendCell(row, result?.title || (result ? `${primary.request.model} · ${primary.request.storage} GB · ${primary.request.colour}` : 'Finding the exact variant'));
+    const listing = appendCell(row, result?.title || (result ? `${primary.request.model} · ${primary.request.storage} GB · ${primary.request.colour}` : 'Finding the exact variant'));
+    if (result?.matchedVariant) {
+      const variant = result.matchedVariant;
+      listing.append(document.createElement('br'), node('small', `Confirmed: ${variant.model}${variant.ram == null ? '' : ` · ${variant.ram} GB RAM`} · ${variant.storage} GB · ${variant.colour ?? 'colour not identified'} · ${variant.condition}`));
+    }
     const confidence = result?.matchConfidence == null ? '—' : `${result.matchConfidence}% · ${result.matchConfidenceLabel}${result.matchConfidencePassed ? '' : ' · below 85% threshold'}`;
     appendCell(row, confidence, result?.matchConfidencePassed === false ? 'confidence-low' : '');
     const price = appendCell(row, result?.listedPrice == null ? (result?.priceRange || '—') : `${result.status === 'bundle' ? 'Bundle price · ' : result.status === 'pre_order' ? 'Pre-order price · ' : ''}${money(result.listedPrice)}`, 'numeric');

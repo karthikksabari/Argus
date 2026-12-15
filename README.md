@@ -26,6 +26,7 @@ RAM is optional, storage is required, and **Any colour** is explicit. When Any c
 - If TinySearch finds a direct product page, TinyFetch reads its content and uses configuration evidence to avoid unnecessary browser runs for clearly unsupported combinations. TinyAgent is used for live variant, price, stock and visible-offer verification that needs browser interaction.
 - Two retailer tasks run at once. SSE progress is streamed to the page. Agent runs have a 300-second provider limit and a 390-second client stream budget. If a stream drops, Argus checks the known run ID before deciding its status. It does not automatically start another paid run when the first run may still be active. A user can retry an eligible retailer from its result card.
 - Verified prices require a direct URL on that retailer’s domain, exact model/specification evidence, a new condition, an unconditional listed price and quoted page evidence. An exact colour is enforced unless Any colour was selected. When the price is verified but an offer panel is not, the price remains visible and the offer terms are marked unverified.
+- The comparison table and exports include the retailer title, explicitly confirmed matched variant, match confidence, listed price, MRP discount, effective price and its calculation basis, seller type, availability, delivery, retrieval time, source and status reason. Price ranges, pre-orders and accessory bundles are labelled and excluded from in-stock deal ranking. Exact in-stock marketplace seller alternatives are shown with their own evidence.
 - Optional delivery pincode and budget are inside the product configurator. A pincode is sent only to check public delivery availability.
 - Refresh bypasses the short server cache and preserves the previous verified result while a new check runs. Recent comparisons and lightweight discovery reads are cached briefly to limit duplicate work.
 
@@ -42,7 +43,7 @@ Argus normalizes common issuer names and keeps co-branded products distinct. It 
 - Price history stores fresh verified listed-price observations in `sessionStorage` under the compatible `dealtrace.history` key. It records the product/variant, retailer, price, source and IST time, and does not add another point when a cached result is shown or the page re-renders. The chart includes nearest-point pointer and touch tooltips, retailer visibility controls and an accessible observations table.
 - Storage comparison checks another size and reports both observed prices, the difference and cost per extra GB when the retailer, model, RAM, colour and availability are comparable. Negative price differences are retained.
 - A user-initiated **Watch this price** action creates a TinyMonitor for a verified in-stock listing. The schedule checks at 9 a.m. and 6 p.m. IST. The page shows the returned monitor ID and status, and can refresh status from TinyFish. TinyFish currently lists $0.005 per completed check, including the baseline (about $0.30 for two daily checks over 30 days, plus the baseline); failed checks are free. Enable email notifications in TinyFish monitor settings if email alerts are wanted.
-- CSV and JSON exports use timestamped Argus filenames and include variant, price, offer, source and failure diagnostics. CSV fields are escaped and formula-prefixed text is protected.
+- CSV and JSON exports use timestamped Argus filenames and include the confirmed variant, price, offer, seller options, confidence, source, effective-price basis and failure diagnostics. CSV fields are escaped and formula-prefixed text is protected.
 
 ## TinyFish integration notes
 
@@ -69,7 +70,7 @@ The browser agent is the metered stage and can take several minutes across four 
 npm test
 ```
 
-Automated tests use controlled provider responses. They cover query understanding, variant evidence, exact model/colour matching, card eligibility, SSE recovery, one-retailer retry, exports and the HTTP routes. Tests do not make live TinyFish calls.
+Automated tests use controlled provider responses. They cover query understanding, variant evidence, exact model/colour matching, explicit matched-variant output, confidence and discount calculations, pre-orders, ranges, bundles, seller options, card eligibility, SSE recovery, one-retailer retry, exports, and four auditable retailer results for both a phone and a laptop. Tests do not make live TinyFish calls.
 
 ## Limitations
 
